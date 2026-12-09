@@ -1,0 +1,4 @@
+#view-brgy-submissions { /* Original shared layout is in common.css. */ }
+#view-brgy-submissions .pg-brgy-submissions-1{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+#view-brgy-submissions .pg-brgy-submissions-2{padding:12px 18px 0;margin-bottom:10px}
+#view-brgy-submissions .pg-brgy-submissions-3{padding:0 18px 8px}
