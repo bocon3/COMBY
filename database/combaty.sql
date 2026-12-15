@@ -1,13 +1,6 @@
--- =====================================================
--- COMBATY DATABASE - FINAL (with full survey storage)
--- MySQL / MariaDB / XAMPP / phpMyAdmin
--- =====================================================
-CREATE DATABASE IF NOT EXISTS combaty CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE combaty;
 SET NAMES utf8mb4;
 
--- 1. ACCOUNTS
-CREATE TABLE accounts (
+CREATE TABLE IF NOT EXISTS accounts (
     username VARCHAR(30) PRIMARY KEY,
     password_hash VARCHAR(100) NOT NULL,
     role ENUM('Administrator','Brgy Staff','Barangay') NOT NULL,
@@ -20,8 +13,7 @@ CREATE TABLE accounts (
     address VARCHAR(120) DEFAULT ''
 ) ENGINE=InnoDB;
 
--- 2. BARANGAYS
-CREATE TABLE barangays (
+CREATE TABLE IF NOT EXISTS barangays (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(60) NOT NULL UNIQUE,
     pct DECIMAL(5,2) NOT NULL,
@@ -30,8 +22,7 @@ CREATE TABLE barangays (
     lng DOUBLE NOT NULL
 ) ENGINE=InnoDB;
 
--- 3. HISTORICAL RECORDS
-CREATE TABLE records (
+CREATE TABLE IF NOT EXISTS records (
     id INT AUTO_INCREMENT PRIMARY KEY,
     barangay VARCHAR(60) NOT NULL,
     year SMALLINT NOT NULL,
@@ -42,17 +33,16 @@ CREATE TABLE records (
         ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- 4. HOUSEHOLDS (summary fields used by the dashboards)
-CREATE TABLE households (
+CREATE TABLE IF NOT EXISTS households (
     id VARCHAR(10) PRIMARY KEY,
     head VARCHAR(120) NOT NULL,
     barangay VARCHAR(60) NOT NULL,
-    address VARCHAR(120) NOT NULL,              -- Sitio/Purok (Part I, Q2)
-    members INT NOT NULL,                       -- Part I, Q4
-    children INT NOT NULL DEFAULT 0,            -- Part I, Q5
-    seniors INT NOT NULL DEFAULT 0,             -- Part I, Q6
-    income DECIMAL(12,2) NOT NULL,              -- midpoint of Q14 income bracket
-    occupation VARCHAR(120) DEFAULT '',         -- Q11
+    address VARCHAR(120) NOT NULL,
+    members INT NOT NULL,
+    children INT NOT NULL DEFAULT 0,
+    seniors INT NOT NULL DEFAULT 0,
+    income DECIMAL(12,2) NOT NULL,
+    occupation VARCHAR(120) DEFAULT '',
     education ENUM('No schooling','Elementary undergrad/grad','Secondary undergrad','Secondary graduate','Tertiary'),
     housing ENUM('Poor','Fair','Good'),
     services ENUM('Limited','Moderate','Full'),
@@ -66,8 +56,8 @@ CREATE TABLE households (
     form_date DATE NULL,
     acted_by VARCHAR(30) NULL,
     acted_on VARCHAR(16) NULL,
-    consent TINYINT(1) NOT NULL DEFAULT 0,      -- Data Privacy consent ticked
-    consent_name VARCHAR(60) DEFAULT '',        -- typed signature
+    consent TINYINT(1) NOT NULL DEFAULT 0,
+    consent_name VARCHAR(60) DEFAULT '',
     consent_date DATE NULL,
     KEY ix_hh_brgy (barangay),
     KEY ix_hh_status (status),
@@ -75,8 +65,7 @@ CREATE TABLE households (
         ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- 5. HOUSEHOLD MEMBERS (Part II table)
-CREATE TABLE household_members (
+CREATE TABLE IF NOT EXISTS household_members (
     id INT AUTO_INCREMENT PRIMARY KEY,
     household_id VARCHAR(10) NOT NULL,
     member_no TINYINT NOT NULL,
@@ -90,9 +79,7 @@ CREATE TABLE household_members (
         ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- 6. SURVEY ANSWERS (Parts III–X, one row per question: q7 ... q34)
---    Checkbox questions are saved comma-separated; "Other" text is saved under q11_o, q21_o, etc.
-CREATE TABLE survey_answers (
+CREATE TABLE IF NOT EXISTS survey_answers (
     household_id VARCHAR(10) NOT NULL,
     q_key VARCHAR(20) NOT NULL,
     answer TEXT,
@@ -101,8 +88,7 @@ CREATE TABLE survey_answers (
         ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- 7. REPORTS (Barangay -> Administrator)
-CREATE TABLE reports (
+CREATE TABLE IF NOT EXISTS reports (
     id VARCHAR(10) PRIMARY KEY,
     barangay VARCHAR(60) NOT NULL,
     submitted_by VARCHAR(30) NOT NULL,
@@ -118,8 +104,7 @@ CREATE TABLE reports (
         ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- 8. LOGS (with device model and IP address)
-CREATE TABLE logs (
+CREATE TABLE IF NOT EXISTS logs (
     id INT AUTO_INCREMENT PRIMARY KEY,
     t VARCHAR(16) NOT NULL,
     username VARCHAR(30),
@@ -131,8 +116,7 @@ CREATE TABLE logs (
     KEY ix_logs_t (t)
 ) ENGINE=InnoDB;
 
--- 9. NOTIFICATIONS
-CREATE TABLE notifs (
+CREATE TABLE IF NOT EXISTS notifs (
     id INT AUTO_INCREMENT PRIMARY KEY,
     brgy VARCHAR(60) NOT NULL,
     text VARCHAR(300) NOT NULL,
@@ -141,10 +125,7 @@ CREATE TABLE notifs (
     KEY ix_notif_brgy (brgy)
 ) ENGINE=InnoDB;
 
--- =====================================================
--- SEED DATA (placeholders - replace with real survey data)
--- =====================================================
-INSERT INTO accounts (username, password_hash, role, barangay, status, full_name, position, email, phone, address) VALUES
+INSERT IGNORE INTO accounts (username, password_hash, role, barangay, status, full_name, position, email, phone, address) VALUES
 ('admin','$2b$10$K77hOyDXuIN5a5dK7NTiZuMVA4aJbOKpRrPTGeOgzHETjDLmRPr.i','Administrator','Municipal-wide','Active','','','','',''),
 ('G-staff','$2y$10$ayGJWoySoqltjLH5oguTVu0zYQgPuFaLaqBhYct9JsHqDa3IJUlp.','Brgy Staff','Guilang-Guilang','Active','','','','',''),
 ('G-barangay','$2y$10$G4tZS5aWdx/Q9krhaj.KZe.j.CicrnLG8NFZQxXxhcb898CAAh4uO','Barangay','Guilang-Guilang','Active','','','','',''),
@@ -157,7 +138,7 @@ INSERT INTO accounts (username, password_hash, role, barangay, status, full_name
 ('T-staff','$2y$10$n7xjhGpevCWSRr681IxK6uIXulck2nrZqN3NHI1Ev4OyrwzbJt/UC','Brgy Staff','Ticala','Active','','','','',''),
 ('T-barangay','$2y$10$V/6k2Sedfl3.dkXq7.Tcz.nvcJXcw9Ur457BnNfpplJOLiifzephG','Barangay','Ticala','Active','','','','','');
 
-INSERT INTO barangays (name, pct, hh, lat, lng) VALUES
+INSERT IGNORE INTO barangays (name, pct, hh, lat, lng) VALUES
 ('Guilang-Guilang', 84.82, 412, 8.4589, 125.0407),
 ('Santiago', 74.35, 389, 8.4386, 124.9934),
 ('Maluko', 53.75, 165, 8.3732, 124.9538),
@@ -165,13 +146,14 @@ INSERT INTO barangays (name, pct, hh, lat, lng) VALUES
 ('Ticala', 42.00, 220, 8.3412, 124.8911);
 
 INSERT INTO records (barangay, year, hh, mag) VALUES
-('Guilang-Guilang',2019,290,232),('Guilang-Guilang',2021,303,257),('Guilang-Guilang',2023,360,300),('Guilang-Guilang',2025,412,349),
-('Santiago',2019,350,245),('Santiago',2021,365,262),('Santiago',2023,378,279),('Santiago',2025,389,289),
-('Maluko',2019,150,70),('Maluko',2021,155,78),('Maluko',2023,160,84),('Maluko',2025,165,89),
-('Lunocan',2019,230,90),('Lunocan',2021,238,98),('Lunocan',2023,245,108),('Lunocan',2025,250,112),
-('Ticala',2019,205,80),('Ticala',2021,210,84),('Ticala',2023,215,90),('Ticala',2025,220,92);
+('Guilang-Guilang',2019,290,232),('Guilang-Guilang',2020,297,245),('Guilang-Guilang',2021,303,257),('Guilang-Guilang',2022,332,279),('Guilang-Guilang',2023,360,300),('Guilang-Guilang',2024,386,325),('Guilang-Guilang',2025,412,349),
+('Santiago',2019,350,245),('Santiago',2020,358,254),('Santiago',2021,365,262),('Santiago',2022,372,271),('Santiago',2023,378,279),('Santiago',2024,384,284),('Santiago',2025,389,289),
+('Maluko',2019,150,70),('Maluko',2020,153,74),('Maluko',2021,155,78),('Maluko',2022,158,81),('Maluko',2023,160,84),('Maluko',2024,163,87),('Maluko',2025,165,89),
+('Lunocan',2019,230,90),('Lunocan',2020,234,94),('Lunocan',2021,238,98),('Lunocan',2022,242,103),('Lunocan',2023,245,108),('Lunocan',2024,248,110),('Lunocan',2025,250,112),
+('Ticala',2019,205,80),('Ticala',2020,208,82),('Ticala',2021,210,84),('Ticala',2022,213,87),('Ticala',2023,215,90),('Ticala',2024,218,91),('Ticala',2025,220,92)
+ON DUPLICATE KEY UPDATE hh = VALUES(hh), mag = VALUES(mag);
 
-INSERT INTO households (id, head, barangay, address, members, income, occupation, education, housing, services, status,
+INSERT IGNORE INTO households (id, head, barangay, address, members, income, occupation, education, housing, services, status,
     lat, lng, remarks, submitted_by, form_date) VALUES
 ('HH-0001','Maria Dela Cruz','Guilang-Guilang','Purok 3',6,6500.00,'Farm laborer','Elementary undergrad/grad','Poor','Limited','Approved',8.4596,125.0412,'','G-staff','2026-10-20'),
 ('HH-0002','Juan Bautista','Guilang-Guilang','Purok 1',5,9000.00,'Tricycle driver','Secondary undergrad','Fair','Moderate','Approved',8.4583,125.0395,'','G-staff','2026-10-25'),
@@ -199,21 +181,13 @@ INSERT INTO households (id, head, barangay, address, members, income, occupation
 ('HH-0024','Rosalinda Bacalso','Ticala','Purok 4',7,4800.00,'No regular income','No schooling','Poor','Limited','Approved',8.3398,124.8885,'','T-staff','2026-11-03'),
 ('HH-0025','Noel Tabamo','Ticala','Purok 5',3,15000.00,'Government employee','Tertiary','Good','Full','Approved',8.3397,124.8922,'','T-staff','2026-11-07');
 
-INSERT INTO logs (t, username, role, type, action, device, ip_address) VALUES
-('2026-11-17 09:00','system','—','Activity','Database created and seeded with placeholder data','Server','—');
-
-INSERT INTO notifs (brgy, text, time, is_read) VALUES
-('Guilang-Guilang','Brgy Staff (G-staff) submitted 2 household forms for review.','2026-10-25 14:31',0);
-
--- Sample reports from original demo.
-INSERT INTO reports (id,barangay,submitted_by,sent_at,total,approved,under_review,returned,pending,trend,status) VALUES
+INSERT IGNORE INTO reports (id,barangay,submitted_by,sent_at,total,approved,under_review,returned,pending,trend,status) VALUES
 ('RP-005','Ticala','T-barangay','2026-11-10 09:00','5','5','0','0','0','{"summary": "Poverty incidence in Brgy. Ticala is <b class=\\"up\\">worsening</b> at +0.51 pp per year over 4 surveys (R² 0.89). The next survey (2027) is projected at <b>43.2%</b> — Moderate.", "rows": [{"id": "HH-0021", "head": "Benjamin Ayuban", "status": "Approved", "by": "T-staff", "remarks": ""}, {"id": "HH-0022", "head": "Luzviminda Cuenca", "status": "Approved", "by": "T-staff", "remarks": ""}, {"id": "HH-0023", "head": "Felix Manatad", "status": "Approved", "by": "T-staff", "remarks": ""}, {"id": "HH-0024", "head": "Rosalinda Bacalso", "status": "Approved", "by": "T-staff", "remarks": ""}, {"id": "HH-0025", "head": "Noel Tabamo", "status": "Approved", "by": "T-staff", "remarks": ""}]}','Received'),
 ('RP-004','Lunocan','L-barangay','2026-11-10 09:00','5','5','0','0','0','{"summary": "Poverty incidence in Brgy. Lunocan is <b class=\\"up\\">worsening</b> at +1.00 pp per year over 4 surveys (R² 0.96). The next survey (2027) is projected at <b>47.3%</b> — Moderate.", "rows": [{"id": "HH-0016", "head": "Teresita Abello", "status": "Approved", "by": "L-staff", "remarks": ""}, {"id": "HH-0017", "head": "Ramon Villaruz", "status": "Approved", "by": "L-staff", "remarks": ""}, {"id": "HH-0018", "head": "Cynthia Paraiso", "status": "Approved", "by": "L-staff", "remarks": ""}, {"id": "HH-0019", "head": "Mario Lagunday", "status": "Approved", "by": "L-staff", "remarks": ""}, {"id": "HH-0020", "head": "Joy Estrada", "status": "Approved", "by": "L-staff", "remarks": ""}]}','Received'),
 ('RP-003','Maluko','M-barangay','2026-11-10 09:00','5','5','0','0','0','{"summary": "Poverty incidence in Brgy. Maluko is <b class=\\"up\\">worsening</b> at +1.20 pp per year over 4 surveys (R² 0.96). The next survey (2027) is projected at <b>56.9%</b> — Moderate.", "rows": [{"id": "HH-0011", "head": "Ernesto Pacatang", "status": "Approved", "by": "M-staff", "remarks": ""}, {"id": "HH-0012", "head": "Marites Gonzales", "status": "Approved", "by": "M-staff", "remarks": ""}, {"id": "HH-0013", "head": "Alfredo Baguio", "status": "Approved", "by": "M-staff", "remarks": ""}, {"id": "HH-0014", "head": "Nenita Salcedo", "status": "Approved", "by": "M-staff", "remarks": ""}, {"id": "HH-0015", "head": "Jun Dalagan", "status": "Approved", "by": "M-staff", "remarks": ""}]}','Received'),
 ('RP-002','Santiago','S-barangay','2026-11-10 09:00','5','5','0','0','0','{"summary": "Poverty incidence in Brgy. Santiago is <b class=\\"up\\">worsening</b> at +0.75 pp per year over 4 surveys (R² 0.95). The next survey (2027) is projected at <b>76.2%</b> — High.", "rows": [{"id": "HH-0006", "head": "Ana Lopez", "status": "Approved", "by": "S-staff", "remarks": ""}, {"id": "HH-0007", "head": "Roberto Mendoza", "status": "Approved", "by": "S-staff", "remarks": ""}, {"id": "HH-0008", "head": "Liza Cabahug", "status": "Approved", "by": "S-staff", "remarks": ""}, {"id": "HH-0009", "head": "Dante Ocampo", "status": "Approved", "by": "S-staff", "remarks": ""}, {"id": "HH-0010", "head": "Grace Tumulak", "status": "Approved", "by": "S-staff", "remarks": ""}]}','Received'),
 ('RP-001','Guilang-Guilang','G-barangay','2026-11-10 09:00','5','5','0','0','0','{"summary": "Poverty incidence in Brgy. Guilang-Guilang is <b class=\\"up\\">worsening</b> at +0.63 pp per year over 4 surveys (R² 0.53). The next survey (2027) is projected at <b>86.4%</b> — High.", "rows": [{"id": "HH-0001", "head": "Maria Dela Cruz", "status": "Approved", "by": "G-staff", "remarks": ""}, {"id": "HH-0002", "head": "Juan Bautista", "status": "Approved", "by": "G-staff", "remarks": ""}, {"id": "HH-0003", "head": "Rosa Villanueva", "status": "Approved", "by": "G-staff", "remarks": ""}, {"id": "HH-0004", "head": "Elena Reyes", "status": "Approved", "by": "G-staff", "remarks": ""}, {"id": "HH-0005", "head": "Pedro Santos", "status": "Approved", "by": "G-staff", "remarks": ""}]}','Received');
 
--- VERIFY
 SELECT 'accounts' AS table_name, COUNT(*) AS total FROM accounts
 UNION ALL SELECT 'barangays', COUNT(*) FROM barangays
 UNION ALL SELECT 'records', COUNT(*) FROM records
