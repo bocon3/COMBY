@@ -36,4 +36,6 @@ window.COMBATY = <?= json_encode(['base'=>$base,'page'=>$page,'routes'=>$routes]
 <script src="<?= asset('assets/js/app.js') ?>"></script>
 <script src="<?= asset('assets/js/serve.js') ?>"></script>
 <script src="<?= asset('assets/js/database.js') ?>"></script>
+<!-- NEW: remove the "Forecasting and prediction" subtitle of AI Analysis -->
+<script>NAV['ai-analysis'][2]='';</script>
 </body></html>
